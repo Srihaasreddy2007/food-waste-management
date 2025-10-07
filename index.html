@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Food Waste Management System</title>
+  <style>
+    body{font-family:Arial,Helvetica,sans-serif;background:#f5f6fa;margin:0;padding:20px;color:#1a1a1a}
+    header{text-align:center;margin-bottom:20px}
+    h1{color:#2b6df6}
+    .container{max-width:900px;margin:auto}
+    .card{background:#fff;padding:20px;border-radius:12px;box-shadow:0 4px 12px rgba(0,0,0,0.08);margin-bottom:20px}
+    input,select,textarea,button{padding:10px;border:1px solid #ccc;border-radius:8px;font-size:14px;margin-bottom:10px;width:100%}
+    button{background:#2b6df6;color:white;border:none;cursor:pointer}
+    button:hover{background:#1e56d2}
+    ul{list-style:none;padding:0}
+    li{background:#f0f3ff;margin-bottom:8px;padding:10px;border-radius:8px}
+    .small{font-size:13px;color:#555}
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Food Waste Management System</h1>
+    <p class="small">Report and track food waste effectively!</p>
+  </header>
+
+  <div class="container">
+    <div class="card">
+      <h2>Report Food Waste</h2>
+      <form id="reportForm">
+        <input type="text" id="name" placeholder="Your Name (optional)" />
+        <input type="text" id="location" placeholder="Location (e.g., Canteen)" required />
+        <select id="type" required>
+          <option value="">Select Waste Type</option>
+          <option>Cooked Food</option>
+          <option>Leftovers</option>
+          <option>Raw Waste</option>
+        </select>
+        <input type="number" id="quantity" placeholder="Quantity (in kg)" required />
+        <textarea id="notes" rows="3" placeholder="Additional Notes"></textarea>
+        <button type="submit">Submit Report</button>
+      </form>
+    </div>
+
+    <div class="card">
+      <h2>Live Reports</h2>
+      <ul id="reportList"></ul>
+    </div>
+  </div>
+
+  <script>
+    const form = document.getElementById("reportForm");
+    const list = document.getElementById("reportList");
+    let reports = JSON.parse(localStorage.getItem("reports") || "[]");
+
+    function render() {
+      list.innerHTML = "";
+      if (reports.length === 0) {
+        list.innerHTML = "<li class='small'>No reports yet</li>";
+      }
+      reports.forEach(r => {
+        const li = document.createElement("li");
+        li.innerHTML = `<strong>${r.location}</strong> — ${r.type} (${r.quantity} kg)<br><span class='small'>${r.name || "Anonymous"} • ${r.time}</span><br><span class='small'>${r.notes}</span>`;
+        list.appendChild(li);
+      });
+    }
+
+    form.addEventListener("submit", e => {
+      e.preventDefault();
+      const r = {
+        name: document.getElementById("name").value.trim(),
+        location: document.getElementById("location").value.trim(),
+        type: document.getElementById("type").value,
+        quantity: document.getElementById("quantity").value,
+        notes: document.getElementById("notes").value.trim(),
+        time: new Date().toLocaleString()
+      };
+      reports.unshift(r);
+      localStorage.setItem("reports", JSON.stringify(reports));
+      render();
+      form.reset();
+    });
+
+    render();
+  </script>
+</body>
+</html>
